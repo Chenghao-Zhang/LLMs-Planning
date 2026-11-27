@@ -72,3 +72,7 @@ note={}
 
 [![Star History Chart](https://api.star-history.com/svg?repos=karthikv792/LLMs-Planning&type=Date)](https://www.star-history.com/#karthikv792/LLMs-Planning&Date)
 
+
+## Harbor parity reproduction
+
+See [harbor_parity/README.md](harbor_parity/README.md) for independent input preparation and original-side scoring. The model runner and paired model experiments are still pending; these scripts do not establish agent parity.
