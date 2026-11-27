@@ -72,3 +72,5 @@ are not immutable and must be recorded at experiment time. No successful model
 execution or parity match is claimed by publishing this runner.
 
 Offline container controls passed for a produced answer, a missing answer, and a timeout using a stub CLI (no model requests). The stub also checked prompt preservation and that the input records were not mounted. This validates orchestration only, not the real model connection.
+
+For custom endpoints the runner explicitly uses a custom Responses provider with `supports_websockets = false`. Supply the same native provider configuration to Harbor with `--ak config=/path/to/config.toml`. The built-in OpenAI provider enables WebSockets and may route differently through third-party services. A first gpt-6-luna Blocksworld pilot failed with a provider channel error over WebSocket; the HTTP retry completed and passed VAL. Preserve both attempts; neither constitutes full parity.

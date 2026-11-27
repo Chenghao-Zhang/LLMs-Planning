@@ -13,9 +13,14 @@ auth = home / "auth.json"
 auth.write_text(json.dumps({"OPENAI_API_KEY": os.environ["OPENAI_API_KEY"]}))
 auth.chmod(0o600)
 base_url = os.environ.get("OPENAI_BASE_URL")
-(home / "config.toml").write_text(
-    "openai_base_url = " + json.dumps(base_url) + "\n" if base_url else ""
-)
+config = ""
+if base_url:
+    # Custom Responses providers default to HTTP; built-in OpenAI enables WebSockets.
+    config = ('model_provider = "parity"\n[model_providers.parity]\n'
+              'name = "Parity API"\nwire_api = "responses"\n'
+              'requires_openai_auth = true\nsupports_websockets = false\n'
+              'base_url = ' + json.dumps(base_url) + "\n")
+(home / "config.toml").write_text(config)
 model, effort, search = sys.argv[1:]
 os.execvp("codex", ["codex", "exec", "--dangerously-bypass-approvals-and-sandbox",
                     "--skip-git-repo-check", "--model", model, "--json",
