@@ -36,5 +36,39 @@ they must be investigated rather than reported as model failures. Raw validator
 output is retained per task.
 
 No model experiments have run yet. Agent, model, and run configuration await team
-coordination. These preparation and scoring scripts are not yet a complete model
-runner.
+coordination. The Codex runner below is available for paired execution after configuration confirmation.
+
+## Codex runner (not yet model-validated)
+
+`run_codex.py` executes one container per prepared prompt, without mounting the
+source data or gold labels. It preserves raw output, Codex sessions, answer files,
+and timeout/exit status. Use a fresh output directory per attempt. Review agent
+errors and artifact-copy errors before scoring; a missing artifact caused by
+infrastructure must not silently become a model failure.
+
+Build the proposed pinned CLI environment (no API calls):
+
+```bash
+docker build --build-arg CODEX_VERSION=0.118.0 -t planning-parity-codex:0.118.0 harbor_parity
+```
+
+After team configuration is confirmed, provide `OPENAI_API_KEY` through the
+process environment and optionally `OPENAI_BASE_URL`. Run with the agreed model,
+reasoning effort, and search setting explicitly; for example:
+
+```bash
+python harbor_parity/run_codex.py --inputs /path/to/inputs.json \
+  --output-dir /path/to/new-run --image planning-parity-codex:0.118.0 \
+  --codex-version 0.118.0 --model "$PARITY_MODEL" \
+  --reasoning-effort "$PARITY_REASONING_EFFORT" --web-search "$PARITY_WEB_SEARCH" \
+  --answer-file plan.txt --timeout 1800
+```
+
+The runner follows Harbor 0.27.0's Codex command flags and uses 1 CPU / 2048 MiB
+per task. Before paid paired runs, verify the effective installed tools, Node
+version, environment, and model settings match the Harbor side. The prepared
+image uses Harbor's Node 22 / nvm installation approach; those download versions
+are not immutable and must be recorded at experiment time. No successful model
+execution or parity match is claimed by publishing this runner.
+
+Offline container controls passed for a produced answer, a missing answer, and a timeout using a stub CLI (no model requests). The stub also checked prompt preservation and that the input records were not mounted. This validates orchestration only, not the real model connection.
