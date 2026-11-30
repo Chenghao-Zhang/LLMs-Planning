@@ -1,6 +1,7 @@
 FROM python:3.12-slim-bookworm
 ARG CODEX_VERSION
-RUN apt-get update && apt-get install -y --no-install-recommends bash curl nodejs npm ripgrep \
+RUN apt-get update && apt-get install -y --no-install-recommends bash curl \
+    && apt-get install -y nodejs npm ripgrep \
     && rm -rf /var/lib/apt/lists/*
 SHELL ["/bin/bash", "-c"]
 RUN test -n "$CODEX_VERSION" \
