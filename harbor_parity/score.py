@@ -7,6 +7,15 @@ import subprocess
 import tempfile
 
 
+def extract_plan(response):
+    """Match save_gpt3_response at the pinned LLMs-Planning revision."""
+    return "\n".join(
+        line.lower().strip()
+        for line in response.split("\n")
+        if line.startswith("(") and "()" not in line and "no actions" not in line
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inputs", type=Path, required=True)
@@ -24,7 +33,7 @@ def main():
                 root = Path(directory)
                 (root / "domain.pddl").write_text(record["domain"])
                 (root / "problem.pddl").write_text(record["problem"])
-                (root / "plan.pddl").write_text(answer.read_text().strip("`").strip())
+                (root / "plan.pddl").write_text(extract_plan(answer.read_text()))
                 result = subprocess.run(
                     [args.validate, "-v", str(root / "domain.pddl"),
                      str(root / "problem.pddl"), str(root / "plan.pddl")],
